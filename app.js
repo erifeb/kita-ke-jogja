@@ -1107,6 +1107,23 @@ async function saveToCloudNow() {
   }
 }
 
+function parseFirebaseConfigInput(rawText) {
+  const text = (rawText || '').trim();
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Support pasting raw JS snippet directly from Firebase Console (`const firebaseConfig = { ... };`)
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Invalid config');
+    const jsonLike = match[0]
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/([{,]\s*)([A-Za-z0-9_]+)\s*:/g, '$1"$2":')
+      .replace(/'([^']*)'/g, '"$1"')
+      .replace(/,\s*}/g, '}');
+    return JSON.parse(jsonLike);
+  }
+}
+
 function wireSyncModal() {
   $('btnOpenSync').addEventListener('click', () => {
     const saved = getSavedSyncConfig();
@@ -1121,7 +1138,7 @@ function wireSyncModal() {
     e.preventDefault();
     try {
       const roomId = $('syncRoomId').value.trim();
-      const firebaseConfig = JSON.parse($('syncFirebaseConfig').value.trim());
+      const firebaseConfig = parseFirebaseConfigInput($('syncFirebaseConfig').value);
       if (!roomId || !firebaseConfig.projectId) {
         showToast('Isi Kode Room dan Firebase Config yang valid');
         return;
@@ -1132,14 +1149,14 @@ function wireSyncModal() {
       await connectCloudSync(cfg);
       showToast('Terhubung ke Cloud Sync!');
     } catch {
-      showToast('Format JSON Firebase Config belum valid');
+      showToast('Format Firebase Config belum valid — tempel objek { apiKey: ... }');
     }
   });
 
   $('btnCopyShareLink').addEventListener('click', async () => {
     try {
       const roomId = $('syncRoomId').value.trim();
-      const firebaseConfig = JSON.parse($('syncFirebaseConfig').value.trim());
+      const firebaseConfig = parseFirebaseConfigInput($('syncFirebaseConfig').value);
       const token = encodeURIComponent(btoa(JSON.stringify({ roomId, firebaseConfig })));
       const shareUrl = `${location.origin}${location.pathname}#sync=${token}`;
       await navigator.clipboard.writeText(shareUrl);

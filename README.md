@@ -13,10 +13,13 @@ Web planner bergaya **Notion × Travel App** untuk liburan **30 Desember 2026 �
 ## Cara Online-kan di GitHub Pages + Edit Bareng Teman
 
 ### Langkah 1: Siapkan Database Gratis (Firebase Firestore)
-1. Buka [Firebase Console](https://console.firebase.google.com/) → **Add project** (misal: `jogja-trip-2026`).
-2. Di menu kiri pilih **Build → Firestore Database → Create database**.
+1. Buka [Firebase Console](https://console.firebase.google.com/) → **Create a project / Add project** (misal: `jogja-trip-2026`).
+2. Di sidebar kiri pilih **Build → Firestore Database → Create database**.
 3. Pilih lokasi terdekat (`asia-southeast2` Jakarta) dan mode **Test mode** (agar kamu dan teman langsung bisa baca-tulis tanpa login rumit; nanti bisa dibatasi pakai rule jika mau).
-4. Klik ikon ⚙️ **Project settings** → bagian **Your apps** → klik ikon Web `</>` → daftarkan app → salin isi `firebaseConfig`.
+4. Untuk mengambil `firebaseConfig`:
+   - Di sidebar kiri, klik **Project Overview** (paling atas) → klik ikon bulat **Web (`</>`)** di bagian *"Get started by adding Firebase to your app"* *(atau klik ikon **⚙️** tepat di sebelah tulisan **Project Overview** → **Project settings** → scroll paling bawah ke bagian **Your apps / Aplikasi Anda** → klik **`</>`** / **Add app**)*.
+   - Beri nama app bebas (misal `jogja-web`), tidak perlu centang Hosting → klik **Register app**.
+   - Pilih opsi **Config** (bukan npm), lalu salin kode `firebaseConfig` yang muncul.
 
 ### Langkah 2: Deploy ke GitHub Pages
 1. Buat repository baru di GitHub `erifeb` (misal nama repo: `kita-ke-jogja`).
