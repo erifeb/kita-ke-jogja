@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kita ke Jogja — Itinerary &amp; Budgeting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Utility Bar (Notion-style) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="breadcrumb-icon">🌿</span>
+      <span class="breadcrumb-title" id="topbarTitle">Kita ke Jogja</span>
+      <span class="badge-pill badge-subtle" id="tripCountdown">30 Des – 3 Jan</span>
+    </div>
+    <div class="topbar-right">
+      <button class="sync-pill" id="btnOpenSync" title="Pengaturan Sinkronisasi Online">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncLabel">Mode Lokal</span>
+      </button>
+      <button class="icon-btn" id="btnPrint" title="Cetak / Simpan PDF" aria-label="Cetak / Simpan PDF">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExportImport" title="Backup / Export JSON" aria-label="Backup / Export JSON">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn" id="btnThemeToggle" title="Ubah Tema Terang/Gelap" aria-label="Ubah Tema Terang/Gelap">
+        <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notion-Style Cover Banner -->
+  <section class="cover-banner">
+    <div class="cover-art">
+      <svg class="cover-silhouette" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2D5A4C" />
+            <stop offset="55%" stop-color="#407360" />
+            <stop offset="100%" stop-color="#C86D44" />
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="220" fill="url(#skyGrad)" />
+        <!-- Soft Merapi & Prambanan inspired minimal layers -->
+        <path d="M0 175 L180 115 L310 155 L480 75 L660 158 L840 120 L1020 152 L1200 105 L1200 220 L0 220 Z" fill="rgba(255,255,255,0.08)" />
+        <path d="M0 190 Q240 140 500 185 T980 170 T1200 188 L1200 220 L0 220 Z" fill="rgba(0,0,0,0.12)" />
+        <!-- Minimal Tugu / Temple Accent -->
+        <g transform="translate(960, 92)" fill="rgba(255,255,255,0.16)">
+          <polygon points="36,0 44,24 28,24" />
+          <rect x="26" y="26" width="20" height="58" rx="2" />
+          <rect x="20" y="86" width="32" height="16" rx="2" />
+        </g>
+        <circle cx="880" cy="64" r="24" fill="rgba(255,220,160,0.28)" />
+      </svg>
+    </div>
+    <div class="cover-content container">
+      <div class="trip-emoji-badge" id="tripEmoji">🌋</div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container main-workspace">
+    <!-- Trip Header (Editable Meta) -->
+    <section class="trip-header">
+      <div class="trip-title-row">
+        <h1 class="trip-title" id="tripTitle" contenteditable="true" spellcheck="false" aria-label="Judul Trip">Kita ke Jogja ✨</h1>
+        <button class="btn btn-ghost btn-sm" id="btnEditTripMeta">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Edit Info Trip
+        </button>
+      </div>
+
+      <div class="trip-meta-grid">
+        <div class="meta-chip">
+          <span class="meta-label">Tanggal</span>
+          <span class="meta-value" id="metaDates">30 Des 2026 – 3 Jan 2027 (5H 4M)</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Peserta</span>
+          <span class="meta-value" id="metaTravelers">Eri &amp; Teman (2 Orang)</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Target Budget</span>
+          <span class="meta-value meta-clickable" id="metaTargetBudget" title="Klik untuk ubah target budget">Rp 5.000.000</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">Hitung Mundur</span>
+          <span class="meta-value" id="metaCountdownText">15 hari lagi</span>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Estimasi Rencana</span>
+            <span class="kpi-tag">Itinerary</span>
+          </div>
+          <div class="kpi-value" id="kpiEstimated">Rp 0</div>
+          <div class="kpi-sub" id="kpiEstimatedPerPerson">Rp 0 / orang</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Aktual Terpakai</span>
+            <span class="kpi-tag kpi-tag-accent">Realisasi</span>
+          </div>
+          <div class="kpi-value" id="kpiActual">Rp 0</div>
+          <div class="kpi-sub" id="kpiActualPerPerson">Rp 0 / orang</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Sisa Target Budget</span>
+            <span class="kpi-tag" id="kpiStatusTag">Aman</span>
+          </div>
+          <div class="kpi-value" id="kpiRemaining">Rp 0</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="kpiProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Progress Jadwal</span>
+            <span class="kpi-tag">Checklist</span>
+          </div>
+          <div class="kpi-value" id="kpiActivityDone">0 / 0</div>
+          <div class="kpi-sub" id="kpiActivityPct">0% aktivitas selesai</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs (Notion-style) -->
+    <nav class="main-tabs" role="tablist" aria-label="Menu Trip Planner">
+      <button class="tab-btn active" data-tab="itinerary" role="tab" aria-selected="true">
+        <span>📅</span> Itinerary
+      </button>
+      <button class="tab-btn" data-tab="budget" role="tab" aria-selected="false">
+        <span>💸</span> Budget &amp; Patungan
+      </button>
+      <button class="tab-btn" data-tab="checklist" role="tab" aria-selected="false">
+        <span>🎒</span> Booking, Packing &amp; Wishlist
+      </button>
+    </nav>
+
+    <!-- TAB 1: ITINERARY -->
+    <section class="tab-panel active" id="panel-itinerary" role="tabpanel">
+      <div class="panel-toolbar">
+        <div class="day-pills" id="dayPills">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" id="btnAddActivity">
+            <span>+</span> Tambah Aktivitas
+          </button>
+        </div>
+      </div>
+
+      <div id="itineraryContainer" class="itinerary-days">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: BUDGETING & SPLIT BILL -->
+    <section class="tab-panel" id="panel-budget" role="tabpanel">
+      <div class="budget-layout">
+        <!-- Left Column: Category Breakdown + Split Bill -->
+        <div class="budget-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <h3>📊 Ringkasan per Kategori</h3>
+              <span class="muted-text">Estimasi vs Aktual</span>
+            </div>
+            <div id="categoryBreakdown" class="category-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="card split-card">
+            <div class="card-header">
+              <h3>🤝 Hitung Patungan (2 Orang)</h3>
+            </div>
+            <div id="splitBillSummary" class="split-summary">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Actual Expenses Log -->
+        <div class="budget-main">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>🧾 Catatan Pengeluaran Aktual</h3>
+                <p class="muted-text">Catat pengeluaran asli selama di Jogja biar ketahuan patungannya.</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="filterExpenseCategory" class="input-select-sm" aria-label="Filter kategori pengeluaran">
+                  <option value="all">Semua Kategori</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Penginapan">Penginapan</option>
+                  <option value="Kuliner">Kuliner &amp; Ngopi</option>
+                  <option value="Wisata">Wisata &amp; Tiket</option>
+                  <option value="Belanja">Oleh-oleh &amp; Belanja</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+                <button class="btn btn-primary" id="btnAddExpense">
+                  <span>+</span> Catat Pengeluaran
+                </button>
+              </div>
+            </div>
+
+            <div class="expense-table-wrap">
+              <table class="expense-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Item &amp; Catatan</th>
+                    <th>Kategori</th>
+                    <th>Dibayar</th>
+                    <th>Split</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTableBody">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOOKING, PACKING & WISHLIST -->
+    <section class="tab-panel" id="panel-checklist" role="tabpanel">
+      <div class="checklist-grid">
+        <!-- Bookings -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>🎫 Tiket &amp; Info Booking</h3>
+              <p class="muted-text">Simpan kode booking kereta, hotel, atau sewa motor.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddBooking">+ Tambah</button>
+          </div>
+          <div id="bookingList" class="stack-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Packing List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>🧳 Packing List</h3>
+              <p class="muted-text" id="packingProgressText">0 / 0 siap</p>
+            </div>
+          </div>
+          <form class="inline-add-form" id="packingAddForm">
+            <input type="text" id="packingInput" placeholder="Tambah barang bawaan (misal: Powerbank)..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+          </form>
+          <div id="packingList" class="checklist-items">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Wishlist / Parkiran Ide -->
+        <div class="card checklist-full">
+          <div class="card-header">
+            <div>
+              <h3>📍 Wishlist Spot &amp; Kuliner Jogja</h3>
+              <p class="muted-text">Tampung dulu tempat incaran di sini, lalu tinggal pindahkan ke hari tertentu di Itinerary.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddWishlist">+ Tambah Wishlist</button>
+          </div>
+          <div id="wishlistGrid" class="wishlist-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Add / Edit Activity -->
+  <div class="modal-backdrop" id="modalActivity" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalActivityTitle">Tambah Aktivitas</h3>
+        <button class="icon-btn" data-close-modal="modalActivity" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formActivity" class="modal-body">
+        <input type="hidden" id="actId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actDay">Hari</label>
+            <select id="actDay" required></select>
+          </div>
+          <div class="form-group">
+            <label for="actTime">Jam</label>
+            <input type="time" id="actTime" value="09:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="actTitle">Nama Aktivitas / Tempat</label>
+          <input type="text" id="actTitle" placeholder="Contoh: Sarapan Soto Kadipiro" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actCategory">Kategori</label>
+            <select id="actCategory">
+              <option value="Wisata">Wisata</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Transport">Transport</option>
+              <option value="Penginapan">Penginapan</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="actCost">Estimasi Biaya Total (Rp)</label>
+            <input type="number" id="actCost" min="0" step="1000" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="actLocation">Lokasi / Link Google Maps (opsional)</label>
+          <input type="text" id="actLocation" placeholder="Ketik nama lokasi atau paste link Google Maps" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actStatus">Status</label>
+            <select id="actStatus">
+              <option value="planned">Rencana</option>
+              <option value="booked">Sudah Booking</option>
+              <option value="done">Selesai</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="actNotes">Catatan Singkat</label>
+            <input type="text" id="actNotes" placeholder="Jam buka, tips parkir, dll." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalActivity">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Aktivitas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Expense -->
+  <div class="modal-backdrop" id="modalExpense" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalExpenseTitle">Catat Pengeluaran</h3>
+        <button class="icon-btn" data-close-modal="modalExpense" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formExpense" class="modal-body">
+        <input type="hidden" id="expId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expDate">Tanggal</label>
+            <select id="expDate" required></select>
+          </div>
+          <div class="form-group">
+            <label for="expCategory">Kategori</label>
+            <select id="expCategory">
+              <option value="Kuliner">Kuliner &amp; Ngopi</option>
+              <option value="Transport">Transport</option>
+              <option value="Penginapan">Penginapan</option>
+              <option value="Wisata">Wisata &amp; Tiket</option>
+              <option value="Belanja">Oleh-oleh &amp; Belanja</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="expTitle">Keperluan / Item</label>
+          <input type="text" id="expTitle" placeholder="Contoh: Tiket KA Taksaka PP" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expAmount">Nominal (Rp)</label>
+            <input type="number" id="expAmount" min="0" step="1000" required />
+          </div>
+          <div class="form-group">
+            <label for="expPaidBy">Dibayar Oleh</label>
+            <select id="expPaidBy"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expSplit">Pembagian Biaya</label>
+            <select id="expSplit">
+              <option value="equal">Patungan 50:50 (Dibagi 2)</option>
+              <option value="personal">Pribadi (Tidak Dibagi)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="expNotes">Catatan (opsional)</label>
+            <input type="text" id="expNotes" placeholder="Bayar QRIS / cash" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalExpense">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Trip Info & Travelers -->
+  <div class="modal-backdrop" id="modalTripMeta" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Info Trip &amp; Target Budget</h3>
+        <button class="icon-btn" data-close-modal="modalTripMeta" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formTripMeta" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputTripEmoji">Ikon Cover</label>
+            <input type="text" id="inputTripEmoji" maxlength="4" value="🌋" />
+          </div>
+          <div class="form-group">
+            <label for="inputTripTitle">Judul Trip</label>
+            <input type="text" id="inputTripTitle" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputPerson1">Nama Peserta 1</label>
+            <input type="text" id="inputPerson1" required />
+          </div>
+          <div class="form-group">
+            <label for="inputPerson2">Nama Peserta 2</label>
+            <input type="text" id="inputPerson2" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inputTargetBudget">Total Target Budget Berdua (Rp)</label>
+          <input type="number" id="inputTargetBudget" min="0" step="50000" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalTripMeta">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Booking -->
+  <div class="modal-backdrop" id="modalBooking" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Tambah Info Booking</h3>
+        <button class="icon-btn" data-close-modal="modalBooking" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formBooking" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookType">Jenis</label>
+            <select id="bookType">
+              <option value="Kereta / Pesawat">Kereta / Pesawat</option>
+              <option value="Hotel / Homestay">Hotel / Homestay</option>
+              <option value="Sewa Motor / Mobil">Sewa Motor / Mobil</option>
+              <option value="Tiket Wisata">Tiket Wisata</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bookCode">Kode Booking / Ref</label>
+            <input type="text" id="bookCode" placeholder="Misal: K8X9P2" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bookName">Nama / Rute</label>
+          <input type="text" id="bookName" placeholder="Contoh: KA Taksaka (Gambir - Yogyakarta)" required />
+        </div>
+        <div class="form-group">
+          <label for="bookDetail">Waktu / Alamat / Catatan</label>
+          <input type="text" id="bookDetail" placeholder="30 Des 06:45 WIB • Gerbong 3 Kursi 4A-4B" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalBooking">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Wishlist -->
+  <div class="modal-backdrop" id="modalWishlist" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Tambah Wishlist Jogja</h3>
+        <button class="icon-btn" data-close-modal="modalWishlist" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formWishlist" class="modal-body">
+        <div class="form-group">
+          <label for="wishTitle">Nama Tempat / Kuliner</label>
+          <input type="text" id="wishTitle" placeholder="Contoh: Kopi Klotok Kaliurang" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wishCategory">Kategori</label>
+            <select id="wishCategory">
+              <option value="Kuliner">Kuliner</option>
+              <option value="Wisata">Wisata</option>
+              <option value="Belanja">Belanja</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="wishEstCost">Perkiraan Biaya (Rp)</label>
+            <input type="number" id="wishEstCost" min="0" step="5000" value="50000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="wishNotes">Area / Catatan</label>
+          <input type="text" id="wishNotes" placeholder="Misal: Area Prawirotaman, wajib cobain pisang goreng" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modalWishlist">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan ke Wishlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Cloud Sync (Firebase Firestore) -->
+  <div class="modal-backdrop" id="modalSync" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>☁️ Sinkronisasi Online (Edit Bareng Teman)</h3>
+        <button class="icon-btn" data-close-modal="modalSync" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="callout-info">
+          <strong>Cara kerja:</strong> Data otomatis tersimpan di browser ini. Untuk edit bareng teman secara <em>real-time</em> di GitHub Pages, hubungkan ke database gratis <strong>Firebase Firestore</strong> (atau isi <code>firebase-config.js</code> di repo GitHub kamu).
+        </div>
+
+        <form id="formSync">
+          <div class="form-group">
+            <label for="syncRoomId">Kode Room Trip (bebas, samakan dengan teman)</label>
+            <input type="text" id="syncRoomId" placeholder="jogja-des-2026" value="jogja-2026-eri" />
+          </div>
+          <div class="form-group">
+            <label for="syncFirebaseConfig">Firebase Config JSON (dari Project Settings Firebase)</label>
+            <textarea id="syncFirebaseConfig" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea>
+          </div>
+          <div class="sync-actions-row">
+            <button type="button" class="btn btn-ghost" id="btnCopyShareLink">🔗 Salin Link Share untuk Teman</button>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost" id="btnDisconnectSync">Putuskan Cloud</button>
+              <button type="submit" class="btn btn-primary">Hubungkan &amp; Sync</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Export / Import / Reset -->
+  <div class="modal-backdrop" id="modalExport" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💾 Backup &amp; Kelola Data</h3>
+        <button class="icon-btn" data-close-modal="modalExport" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">Unduh salinan data trip dalam format JSON, muat ulang dari file backup, atau kosongkan contoh template bawaan.</p>
+        <div class="backup-actions">
+          <button class="btn btn-primary" id="btnDownloadJson">⬇️ Download Backup JSON</button>
+          <label class="btn btn-ghost file-upload-btn">
+            ⬆️ Import File JSON
+            <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+          </label>
+          <button class="btn btn-danger-outline" id="btnResetBlank">🗑️ Kosongkan Semua Contoh Data</button>
+          <button class="btn btn-ghost" id="btnRestoreSample">✨ Muat Ulang Template Jogja</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Optional pre-filled Firebase config file for GitHub Pages deployment -->
+  <script src="firebase-config.js" onerror="void 0"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
