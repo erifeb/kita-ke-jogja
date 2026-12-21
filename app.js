@@ -15,7 +15,7 @@ const CATEGORIES = ['Transport', 'Penginapan', 'Kuliner', 'Wisata', 'Belanja', '
 
 const createSampleState = () => ({
   schemaVersion: 1,
-  updatedAt: Date.now(),
+  updatedAt: 0,
   updatedBy: CLIENT_ID,
   meta: {
     emoji: '🌋',
@@ -1008,6 +1008,12 @@ function wireFormsAndButtons() {
 }
 
 // Cloud Sync (Firebase Firestore Modular v10)
+const isPreconfiguredCloud = Boolean(window.JOGJA_FIREBASE_CONFIG?.firebaseConfig?.projectId);
+
+function getOnlineBadgeText(roomId) {
+  return isPreconfiguredCloud ? 'Live' : `Online • ${roomId}`;
+}
+
 function updateSyncBadge(mode, label) {
   const dot = $('syncDot');
   dot.classList.remove('online', 'syncing');
@@ -1058,34 +1064,41 @@ async function connectCloudSync(cfg) {
     cloudCtx.dbMod = { setDoc };
     cloudCtx.docRef = docRef;
     cloudCtx.roomId = cfg.roomId;
+    let isFirstSnapshot = true;
 
     cloudCtx.unsubscribe = onSnapshot(
       docRef,
       (snap) => {
         cloudCtx.connected = true;
-        updateSyncBadge('online', `Online • ${cfg.roomId}`);
+        updateSyncBadge('online', getOnlineBadgeText(cfg.roomId));
         if (snap.exists()) {
           const remote = normalizeState(snap.data());
-          if (remote.updatedBy !== CLIENT_ID && remote.updatedAt > (state.updatedAt || 0)) {
+          const shouldAdopt =
+            remote.updatedBy !== CLIENT_ID &&
+            (remote.updatedAt > (state.updatedAt || 0) || (isFirstSnapshot && !localStorage.getItem(STORAGE_KEY)));
+          if (shouldAdopt) {
             state = remote;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
-            showToast('Update terbaru dari teman diterima ✨');
+            if (!isFirstSnapshot) {
+              showToast('Update terbaru dari teman diterima ✨');
+            }
           }
         } else {
           // Initialize cloud doc with current local state
           saveToCloudNow();
         }
+        isFirstSnapshot = false;
       },
       (err) => {
         console.error('Firestore sync error:', err);
         cloudCtx.connected = false;
-        updateSyncBadge('local', 'Sync Gagal (Mode Lokal)');
+        updateSyncBadge('local', isPreconfiguredCloud ? 'Offline' : 'Sync Gagal (Mode Lokal)');
       }
     );
   } catch (err) {
     console.error('Failed to load Firebase:', err);
-    updateSyncBadge('local', 'Mode Lokal');
+    updateSyncBadge('local', isPreconfiguredCloud ? 'Offline' : 'Mode Lokal');
     showToast('Gagal terhubung ke Firebase — cek config');
   }
 }
@@ -1100,7 +1113,7 @@ async function saveToCloudNow() {
   if (!cloudCtx.docRef || !cloudCtx.dbMod) return;
   try {
     await cloudCtx.dbMod.setDoc(cloudCtx.docRef, state);
-    updateSyncBadge('online', `Online • ${cloudCtx.roomId}`);
+    updateSyncBadge('online', getOnlineBadgeText(cloudCtx.roomId));
   } catch (err) {
     console.error('Save error:', err);
     updateSyncBadge('local', 'Gagal Simpan Cloud');
@@ -1125,6 +1138,14 @@ function parseFirebaseConfigInput(rawText) {
 }
 
 function wireSyncModal() {
+  if (isPreconfiguredCloud) {
+    const pill = $('btnOpenSync');
+    pill.classList.add('sync-pill-static');
+    pill.title = 'Tersinkron otomatis secara online';
+    pill.setAttribute('aria-disabled', 'true');
+    return;
+  }
+
   $('btnOpenSync').addEventListener('click', () => {
     const saved = getSavedSyncConfig();
     if (saved) {

@@ -155,6 +155,15 @@ html, body {
   border-color: var(--border-strong);
 }
 
+.sync-pill-static {
+  cursor: default;
+}
+
+.sync-pill-static:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
 .sync-dot {
   width: 8px;
   height: 8px;
