@@ -26,6 +26,7 @@ const createSampleState = () => ({
     person2: 'Teman',
     targetBudget: 5000000
   },
+  categoryBudgets: {},
   activities: [
     {
       id: 'act_1',
@@ -163,6 +164,7 @@ const createBlankState = () => ({
     person2: 'Teman',
     targetBudget: 5000000
   },
+  categoryBudgets: {},
   activities: [],
   expenses: [],
   bookings: [],
@@ -234,10 +236,18 @@ function loadLocalState() {
 
 function normalizeState(raw) {
   const base = createBlankState();
+  const rawCatBudgets = raw.categoryBudgets && typeof raw.categoryBudgets === 'object' ? raw.categoryBudgets : {};
+  const cleanCatBudgets = {};
+  CATEGORIES.forEach((cat) => {
+    if (typeof rawCatBudgets[cat] === 'number' && !Number.isNaN(rawCatBudgets[cat])) {
+      cleanCatBudgets[cat] = Math.max(0, rawCatBudgets[cat]);
+    }
+  });
   return {
     ...base,
     ...raw,
     meta: { ...base.meta, ...(raw.meta || {}) },
+    categoryBudgets: cleanCatBudgets,
     activities: Array.isArray(raw.activities) ? raw.activities : [],
     expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
     bookings: Array.isArray(raw.bookings) ? raw.bookings : [],
@@ -485,31 +495,47 @@ function renderBudgetTab() {
   renderExpenseTable();
 }
 
+function getCategoryStats(cat) {
+  const itineraryEst = state.activities
+    .filter((a) => a.category === cat)
+    .reduce((s, a) => s + (Number(a.cost) || 0), 0);
+  const actual = state.expenses
+    .filter((e) => e.category === cat)
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const manualVal = state.categoryBudgets?.[cat];
+  const hasManual = typeof manualVal === 'number' && !Number.isNaN(manualVal);
+  const budget = hasManual ? manualVal : itineraryEst;
+  return { itineraryEst, actual, budget, hasManual };
+}
+
 function renderCategoryBreakdown() {
   const box = $('categoryBreakdown');
   box.innerHTML = CATEGORIES.map((cat) => {
-    const est = state.activities
-      .filter((a) => a.category === cat)
-      .reduce((s, a) => s + (Number(a.cost) || 0), 0);
-    const act = state.expenses
-      .filter((e) => e.category === cat)
-      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    const maxRef = Math.max(est, act, 1);
-    const pct = Math.min(100, Math.round((act / maxRef) * 100));
-    const over = est > 0 && act > est;
+    const { actual, budget, hasManual } = getCategoryStats(cat);
+    const pct = actual === 0 ? 0 : (budget === 0 ? 100 : Math.min(100, Math.round((actual / budget) * 100)));
+    let barCls = '';
+    if (budget > 0 && actual > budget) barCls = 'danger';
+    else if ((budget > 0 && actual / budget >= 0.8) || (budget === 0 && actual > 0)) barCls = 'warn';
 
     return `
-      <div>
+      <div class="cat-row-item" data-open-cat-budget="${escapeHtml(cat)}" title="Klik untuk atur anggaran ${escapeHtml(cat)}">
         <div class="cat-row-top">
-          <strong>${escapeHtml(cat)}</strong>
-          <span class="cat-row-nums">${formatRp(act)} / ${formatRp(est)}</span>
+          <span>
+            <strong>${escapeHtml(cat)}</strong>
+            ${hasManual ? '<span class="cat-manual-badge">Manual</span>' : ''}
+          </span>
+          <span class="cat-row-nums">${formatRp(actual)} / ${formatRp(budget)}</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill ${over ? 'danger' : ''}" style="width: ${act === 0 ? 0 : pct}%"></div>
+          <div class="progress-fill ${barCls}" style="width: ${pct}%"></div>
         </div>
       </div>
     `;
   }).join('');
+
+  box.querySelectorAll('[data-open-cat-budget]').forEach((row) => {
+    row.addEventListener('click', () => openCategoryBudgetsModal(row.dataset.openCatBudget));
+  });
 }
 
 function renderSplitBill() {
@@ -1004,6 +1030,89 @@ function wireFormsAndButtons() {
     commitState();
     closeModal('modalExport');
     showToast('Template Jogja dimuat ulang');
+  });
+
+  wireCategoryBudgetsModal();
+}
+
+function updateCategoryBudgetTotalPreview() {
+  let total = 0;
+  CATEGORIES.forEach((cat) => {
+    const input = document.querySelector(`[data-cat-budget-input="${cat}"]`);
+    const raw = input ? input.value.trim() : '';
+    if (raw !== '') {
+      total += Math.max(0, Number(raw) || 0);
+    } else {
+      total += getCategoryStats(cat).itineraryEst;
+    }
+  });
+  const target = Number(state.meta.targetBudget) || 0;
+  $('categoryBudgetTotalRow').innerHTML = `
+    <span>Total Anggaran Kategori</span>
+    <span class="mono">${formatRp(total)} <span class="muted-text">/ ${formatRp(target)}</span></span>
+  `;
+}
+
+function openCategoryBudgetsModal(focusCat = null) {
+  const wrap = $('categoryBudgetFields');
+  wrap.innerHTML = CATEGORIES.map((cat) => {
+    const { itineraryEst, actual, hasManual, budget } = getCategoryStats(cat);
+    const valAttr = hasManual ? String(budget) : '';
+    return `
+      <div class="cat-budget-input-row">
+        <div>
+          <strong>${escapeHtml(cat)}</strong>
+          <div class="muted-text">Itinerary: ${formatRp(itineraryEst)} • Aktual: ${formatRp(actual)}</div>
+        </div>
+        <input
+          type="number"
+          min="0"
+          step="10000"
+          data-cat-budget-input="${escapeHtml(cat)}"
+          value="${escapeHtml(valAttr)}"
+          placeholder="Auto (${formatRp(itineraryEst)})"
+          aria-label="Anggaran ${escapeHtml(cat)}"
+        />
+      </div>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('[data-cat-budget-input]').forEach((inp) => {
+    inp.addEventListener('input', updateCategoryBudgetTotalPreview);
+  });
+  updateCategoryBudgetTotalPreview();
+  openModal('modalCategoryBudgets');
+
+  if (focusCat) {
+    const targetInput = wrap.querySelector(`[data-cat-budget-input="${focusCat}"]`);
+    if (targetInput) setTimeout(() => targetInput.focus(), 50);
+  }
+}
+
+function wireCategoryBudgetsModal() {
+  $('btnEditCategoryBudgets').addEventListener('click', () => openCategoryBudgetsModal());
+
+  $('btnResetCategoryBudgets').addEventListener('click', () => {
+    document.querySelectorAll('[data-cat-budget-input]').forEach((inp) => {
+      inp.value = '';
+    });
+    updateCategoryBudgetTotalPreview();
+  });
+
+  $('formCategoryBudgets').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nextBudgets = {};
+    CATEGORIES.forEach((cat) => {
+      const inp = document.querySelector(`[data-cat-budget-input="${cat}"]`);
+      const raw = inp ? inp.value.trim() : '';
+      if (raw !== '') {
+        nextBudgets[cat] = Math.max(0, Number(raw) || 0);
+      }
+    });
+    state.categoryBudgets = nextBudgets;
+    closeModal('modalCategoryBudgets');
+    commitState();
+    showToast('Anggaran kategori diperbarui');
   });
 }
 

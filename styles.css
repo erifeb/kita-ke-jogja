@@ -806,6 +806,62 @@ html, body {
   color: var(--text-secondary);
 }
 
+.cat-row-item {
+  cursor: pointer;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
+}
+
+.cat-row-item:hover {
+  background: var(--surface-subtle);
+}
+
+.cat-manual-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.category-budget-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cat-budget-input-row {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.cat-budget-input-row input {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.category-budget-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
 .split-summary {
   display: flex;
   flex-direction: column;

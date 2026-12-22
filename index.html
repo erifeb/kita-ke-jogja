@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Top Utility Bar (Notion-style) -->
@@ -174,8 +174,11 @@
         <div class="budget-sidebar">
           <div class="card">
             <div class="card-header">
-              <h3>📊 Ringkasan per Kategori</h3>
-              <span class="muted-text">Estimasi vs Aktual</span>
+              <div>
+                <h3>📊 Ringkasan per Kategori</h3>
+                <span class="muted-text">Terpakai vs Anggaran</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnEditCategoryBudgets">✏️ Atur Anggaran</button>
             </div>
             <div id="categoryBreakdown" class="category-list">
               <!-- Rendered by JS -->
@@ -568,6 +571,28 @@
     </div>
   </div>
 
+  <!-- MODAL: Edit Category Budgets -->
+  <div class="modal-backdrop" id="modalCategoryBudgets" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📊 Atur Anggaran per Kategori</h3>
+        <button class="icon-btn" data-close-modal="modalCategoryBudgets" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formCategoryBudgets" class="modal-body">
+        <p class="muted-text">Isi jatah anggaran tiap kategori secara manual. Kosongkan jika ingin otomatis mengikuti total estimasi di Itinerary.</p>
+        <div id="categoryBudgetFields" class="category-budget-fields">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="category-budget-total" id="categoryBudgetTotalRow"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetCategoryBudgets">Ikut Itinerary Semua</button>
+          <button type="button" class="btn btn-ghost" data-close-modal="modalCategoryBudgets">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Anggaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: Export / Import / Reset -->
   <div class="modal-backdrop" id="modalExport" hidden>
     <div class="modal-card">
@@ -593,7 +618,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Optional pre-filled Firebase config file for GitHub Pages deployment -->
-  <script src="firebase-config.js?v=2" onerror="void 0"></script>
-  <script type="module" src="app.js?v=2"></script>
+  <script src="firebase-config.js?v=3" onerror="void 0"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
