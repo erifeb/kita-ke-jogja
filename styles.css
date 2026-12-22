@@ -1169,6 +1169,12 @@ html, body {
   gap: 9px;
 }
 
+.divider-subtle {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
 .toolbar-actions {
   display: flex;
   align-items: center;

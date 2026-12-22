@@ -538,7 +538,7 @@ function renderCategoryBreakdown() {
   });
 }
 
-function renderSplitBill() {
+function computeSplitBillStats() {
   const { person1, person2 } = state.meta;
   let paid1 = 0;
   let paid2 = 0;
@@ -560,16 +560,26 @@ function renderSplitBill() {
   const fairShare = sharedTotal / 2;
   const diff = paid1 - fairShare; // positive => person2 owes person1
 
-  let settlementHtml = 'Belum ada pengeluaran patungan.';
+  let settlementPlain = 'Belum ada pengeluaran patungan.';
+  let settlementHtml = settlementPlain;
   if (sharedTotal > 0) {
     if (Math.abs(diff) < 100) {
+      settlementPlain = 'Sudah impas! Tidak ada selisih patungan.';
       settlementHtml = '✨ Sudah impas! Tidak ada selisih patungan.';
     } else if (diff > 0) {
+      settlementPlain = `${person2} transfer ${formatRp(diff)} ke ${person1}`;
       settlementHtml = `${escapeHtml(person2)} transfer <strong>${formatRp(diff)}</strong> ke ${escapeHtml(person1)}`;
     } else {
+      settlementPlain = `${person1} transfer ${formatRp(Math.abs(diff))} ke ${person2}`;
       settlementHtml = `${escapeHtml(person1)} transfer <strong>${formatRp(Math.abs(diff))}</strong> ke ${escapeHtml(person2)}`;
     }
   }
+
+  return { person1, person2, paid1, paid2, sharedTotal, fairShare, diff, settlementPlain, settlementHtml };
+}
+
+function renderSplitBill() {
+  const { person1, person2, paid1, paid2, sharedTotal, settlementHtml } = computeSplitBillStats();
 
   $('splitBillSummary').innerHTML = `
     <div class="split-person-row">
@@ -987,9 +997,12 @@ function wireFormsAndButtons() {
     showToast('Wishlist ditambahkan');
   });
 
-  // Print & Backup Modals
+  // Print & Backup / Export Modals
   $('btnPrint').addEventListener('click', () => window.print());
   $('btnExportImport').addEventListener('click', () => openModal('modalExport'));
+  $('btnQuickExportExcel').addEventListener('click', exportToExcel);
+  $('btnExportExcel').addEventListener('click', exportToExcel);
+  $('btnExportCsv').addEventListener('click', exportToCsv);
 
   $('btnDownloadJson').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1033,6 +1046,178 @@ function wireFormsAndButtons() {
   });
 
   wireCategoryBudgetsModal();
+}
+
+function getPaidByLabel(code) {
+  if (code === 'person1') return state.meta.person1 || 'Eri';
+  if (code === 'person2') return state.meta.person2 || 'Teman';
+  return 'Patungan 50:50';
+}
+
+function getStatusLabel(status) {
+  if (status === 'booked') return 'Sudah Booking';
+  if (status === 'done') return 'Selesai';
+  return 'Rencana';
+}
+
+function buildExportSheetsData() {
+  const { meta, activities, expenses, bookings, packing, wishlist } = state;
+  const estTotal = activities.reduce((s, a) => s + (Number(a.cost) || 0), 0);
+  const actualTotal = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const target = Number(meta.targetBudget) || 0;
+  const split = computeSplitBillStats();
+
+  const summaryRows = [
+    ['RINGKASAN TRIP', ''],
+    ['Judul Trip', meta.title || 'Kita ke Jogja'],
+    ['Tanggal', `${meta.startDate} s.d. ${meta.endDate}`],
+    ['Peserta', `${meta.person1} & ${meta.person2} (2 Orang)`],
+    ['Target Budget (Rp)', target],
+    ['Total Estimasi Itinerary (Rp)', estTotal],
+    ['Total Aktual Terpakai (Rp)', actualTotal],
+    ['Sisa Target Budget (Rp)', target - actualTotal],
+    [],
+    ['RINGKASAN PER KATEGORI', 'Anggaran (Rp)', 'Sumber Anggaran', 'Estimasi Itinerary (Rp)', 'Aktual Terpakai (Rp)', 'Sisa / Selisih (Rp)'],
+    ...CATEGORIES.map((cat) => {
+      const st = getCategoryStats(cat);
+      return [
+        cat,
+        st.budget,
+        st.hasManual ? 'Manual' : 'Otomatis (Itinerary)',
+        st.itineraryEst,
+        st.actual,
+        st.budget - st.actual
+      ];
+    }),
+    [],
+    ['HITUNG PATUNGAN (SPLIT BILL 2 ORANG)', ''],
+    ['Total Patungan Bersama (Rp)', split.sharedTotal],
+    [`Talangan ${split.person1} (Rp)`, split.paid1],
+    [`Talangan ${split.person2} (Rp)`, split.paid2],
+    ['Keterangan Settlement', split.settlementPlain]
+  ];
+
+  const sortedActivities = [...activities].sort(
+    (a, b) => (a.dayId || '').localeCompare(b.dayId || '') || (a.time || '').localeCompare(b.time || '')
+  );
+  const itineraryRows = [
+    ['Hari', 'Tanggal', 'Jam', 'Aktivitas / Tempat', 'Kategori', 'Lokasi', 'Estimasi Biaya (Rp)', 'Status', 'Catatan', 'Link Maps'],
+    ...sortedActivities.map((a) => {
+      const dayObj = DAYS.find((d) => d.id === a.dayId);
+      return [
+        dayObj ? dayObj.label : a.dayId,
+        a.dayId,
+        a.time || '',
+        a.title || '',
+        a.category || '',
+        a.location || '',
+        Number(a.cost) || 0,
+        getStatusLabel(a.status),
+        a.notes || '',
+        buildMapsUrl(a.location)
+      ];
+    })
+  ];
+
+  const sortedExpenses = [...expenses].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const expenseRows = [
+    ['Tanggal', 'Keperluan / Item', 'Kategori', 'Dibayar Oleh', 'Pembagian', 'Nominal (Rp)', 'Catatan'],
+    ...sortedExpenses.map((e) => [
+      e.date || '',
+      e.title || '',
+      e.category || '',
+      getPaidByLabel(e.paidBy),
+      e.split === 'equal' ? 'Patungan 50:50' : 'Pribadi',
+      Number(e.amount) || 0,
+      e.notes || ''
+    ])
+  ];
+
+  const checklistRows = [
+    ['TIKET & INFO BOOKING', '', '', ''],
+    ['Jenis', 'Kode Booking', 'Nama / Rute', 'Detail'],
+    ...bookings.map((b) => [b.type || '', b.code || '', b.name || '', b.detail || '']),
+    [],
+    ['PACKING LIST', '', '', ''],
+    ['Barang Bawaan', 'Status', '', ''],
+    ...packing.map((p) => [p.text || '', p.checked ? 'Sudah Siap' : 'Belum', '', '']),
+    [],
+    ['WISHLIST JOGJA', '', '', ''],
+    ['Tempat / Kuliner', 'Kategori', 'Perkiraan Biaya (Rp)', 'Catatan'],
+    ...wishlist.map((w) => [w.title || '', w.category || '', Number(w.estCost) || 0, w.notes || ''])
+  ];
+
+  return [
+    { name: 'Ringkasan & Patungan', rows: summaryRows },
+    { name: 'Itinerary', rows: itineraryRows },
+    { name: 'Pengeluaran Aktual', rows: expenseRows },
+    { name: 'Booking & Checklist', rows: checklistRows }
+  ];
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function exportToExcel() {
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  try {
+    showToast('Menyiapkan file Excel...');
+    const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+    const wb = XLSX.utils.book_new();
+    const sheets = buildExportSheetsData();
+
+    sheets.forEach(({ name, rows }) => {
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const colWidths = [];
+      rows.forEach((row) => {
+        row.forEach((cell, idx) => {
+          const len = String(cell ?? '').length;
+          colWidths[idx] = Math.min(44, Math.max(colWidths[idx] || 12, len + 3));
+        });
+      });
+      ws['!cols'] = colWidths.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+
+    XLSX.writeFile(wb, `Kita_ke_Jogja_${dateStamp}.xlsx`);
+    closeModal('modalExport');
+    showToast('File Excel (.xlsx) berhasil diunduh 📊');
+  } catch (err) {
+    console.error('Excel export fallback to CSV:', err);
+    exportToCsv();
+    showToast('Gagal memuat generator .xlsx, dialihkan ke CSV');
+  }
+}
+
+function csvCell(val) {
+  const s = String(val ?? '');
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function exportToCsv() {
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const sheets = buildExportSheetsData();
+  const lines = [];
+  sheets.forEach((sheet, idx) => {
+    if (idx > 0) lines.push('', '');
+    lines.push(`=== ${sheet.name.toUpperCase()} ===`);
+    sheet.rows.forEach((row) => {
+      lines.push(row.map(csvCell).join(','));
+    });
+  });
+
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  triggerBlobDownload(blob, `Kita_ke_Jogja_${dateStamp}.csv`);
+  closeModal('modalExport');
+  showToast('File CSV berhasil diunduh 📄');
 }
 
 function updateCategoryBudgetTotalPreview() {

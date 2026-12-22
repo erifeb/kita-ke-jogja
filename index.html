@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Top Utility Bar (Notion-style) -->
@@ -25,7 +25,7 @@
       <button class="icon-btn" id="btnPrint" title="Cetak / Simpan PDF" aria-label="Cetak / Simpan PDF">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       </button>
-      <button class="icon-btn" id="btnExportImport" title="Backup / Export JSON" aria-label="Backup / Export JSON">
+      <button class="icon-btn" id="btnExportImport" title="Export Excel &amp; Backup" aria-label="Export Excel &amp; Backup">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
       <button class="icon-btn" id="btnThemeToggle" title="Ubah Tema Terang/Gelap" aria-label="Ubah Tema Terang/Gelap">
@@ -69,10 +69,15 @@
     <section class="trip-header">
       <div class="trip-title-row">
         <h1 class="trip-title" id="tripTitle" contenteditable="true" spellcheck="false" aria-label="Judul Trip">Kita ke Jogja ✨</h1>
-        <button class="btn btn-ghost btn-sm" id="btnEditTripMeta">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          Edit Info Trip
-        </button>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btnQuickExportExcel" title="Unduh file Excel (.xlsx)">
+            📊 Export Excel
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnEditTripMeta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Edit Info Trip
+          </button>
+        </div>
       </div>
 
       <div class="trip-meta-grid">
@@ -597,13 +602,16 @@
   <div class="modal-backdrop" id="modalExport" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h3>💾 Backup &amp; Kelola Data</h3>
+        <h3>💾 Export &amp; Kelola Data</h3>
         <button class="icon-btn" data-close-modal="modalExport" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-body">
-        <p class="muted-text">Unduh salinan data trip dalam format JSON, muat ulang dari file backup, atau kosongkan contoh template bawaan.</p>
+        <p class="muted-text">Unduh itinerary, rincian budget, patungan, dan checklist ke Excel (.xlsx) atau Google Sheets (.csv), atau simpan backup JSON.</p>
         <div class="backup-actions">
-          <button class="btn btn-primary" id="btnDownloadJson">⬇️ Download Backup JSON</button>
+          <button class="btn btn-primary" id="btnExportExcel">📊 Export Excel (.xlsx — 4 Sheet)</button>
+          <button class="btn btn-ghost" id="btnExportCsv">📄 Export CSV (Google Sheets)</button>
+          <hr class="divider-subtle" />
+          <button class="btn btn-ghost" id="btnDownloadJson">⬇️ Download Backup JSON</button>
           <label class="btn btn-ghost file-upload-btn">
             ⬆️ Import File JSON
             <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
@@ -618,7 +626,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Optional pre-filled Firebase config file for GitHub Pages deployment -->
-  <script src="firebase-config.js?v=3" onerror="void 0"></script>
-  <script type="module" src="app.js?v=3"></script>
+  <script src="firebase-config.js?v=4" onerror="void 0"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
